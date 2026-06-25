@@ -1,0 +1,381 @@
+{
+  "name": "Lead Qualification CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.content.parts[0].text;\nconst cleaned = raw.replace(/```json|```/g, '').trim();\nconst result = JSON.parse(cleaned);\n\nreturn [{\n  json: {\n    score: result.score,\n    qualified: result.qualified,\n    reason: result.reason,\n    name: $('Form Trigger').first().json['Full Name'],\n    email: $('Form Trigger').first().json['Email'],\n    company: $('Form Trigger').first().json['Company'],\n    need: $('Form Trigger').first().json['What do you need help with?']\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "cd931cab-e715-461a-b17a-655599285c92",
+      "name": "Parse AI Response"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are evaluating an inbound lead for a small automation consulting business.\n\nLead details:\nName: {{ $json['Full Name'] }}\nEmail: {{ $json['Email'] }}\nCompany: {{ $json['Company'] }}\nNeed: {{ $json['What do you need help with?'] }}\n\nScore this lead from 1-10 on how likely it is to be a real, valuable opportunity. Consider how clear and specific their need is, and any budget signal mentioned.\n\nRespond with ONLY valid JSON, nothing else, in exactly this format:\n{\"score\": 0, \"qualified\": false, \"reason\": \"one short sentence\"}\n\nSet \"qualified\" to true only if score is 6 or higher."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a453dd65-7c2c-4cfe-a30d-850c7e64258d",
+      "name": "Ask Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BSxEJLic4IemTDgL",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "new lead",
+        "formDescription": "Tell us about your project",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What do you need help with?",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2eb2445f-2403-41bf-909d-2a295ea0de3c",
+      "name": "Form Trigger",
+      "webhookId": "cbf45dfc-bf5c-41ec-9d66-e91f5e57e62b"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appUmhXpBoC6PrSI3",
+          "mode": "list",
+          "cachedResultName": "Lead Qualification CRM",
+          "cachedResultUrl": "https://airtable.com/appUmhXpBoC6PrSI3"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblx9QC0mBFjnZL51",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/appUmhXpBoC6PrSI3/tblx9QC0mBFjnZL51"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Qualified": "={{ $json.qualified }}",
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Company": "={{ $json.company }}",
+            "Need": "={{ $json.need }}",
+            "Score": "={{ $json.score }}",
+            "Reason": "={{ $json.reason }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Need",
+              "displayName": "Need",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Qualified",
+              "displayName": "Qualified",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "4f30012d-91d7-4b9e-bef8-2d920e3dd846",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "FO88JOrqjVAHLcxt",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3f30a30a-7814-4bbf-934b-2ec1e0ca1337",
+              "leftValue": "={{ $('Parse AI Response').item.json.qualified }}",
+              "rightValue": "={{ $json.qualified }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        976,
+        0
+      ],
+      "id": "1b0c6022-0613-45a6-afeb-0916a3dda27f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "761688002",
+        "text": "=🔥 Qualified lead: {{ $('Parse AI Response').item.json.name }} ({{ $('Parse AI Response').item.json.company }}) — score {{ $('Parse AI Response').item.json.score }}. {{ $('Parse AI Response').item.json.reason }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        -96
+      ],
+      "id": "68700860-cc66-4c99-a84a-978cf3f70d9a",
+      "name": "Send a text message",
+      "webhookId": "a5127d98-da93-4ff7-831f-141477c8a84c",
+      "credentials": {
+        "telegramApi": {
+          "id": "pkHOGLK3mYzTTHuL",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "761688002",
+        "text": "=📋 Lead logged (not qualified): {{ $('Parse AI Response').item.json.name }} ({{ $('Parse AI Response').item.json.company }}) — score {{ $('Parse AI Response').item.json.score }}. {{ $('Parse AI Response').item.json.reason }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        96
+      ],
+      "id": "f4221899-f742-415b-84e2-bc31c8c430be",
+      "name": "Send a text message1",
+      "webhookId": "fea6e419-54d9-47f5-9b08-1e78a12db7a1",
+      "credentials": {
+        "telegramApi": {
+          "id": "pkHOGLK3mYzTTHuL",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ask Gemini": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Ask Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Response": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1b37179e-23e4-44da-aedd-2fdc0e214e91",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4882ae57fae7f5198ca4a60b64d52e13372c8da31b44d4c64833b5b89f9efda5"
+  },
+  "nodeGroups": [],
+  "id": "HEOmkhvoVrLttkhW",
+  "tags": [
+    {
+      "updatedAt": "2026-06-24T09:01:36.583Z",
+      "createdAt": "2026-06-24T09:01:36.583Z",
+      "id": "iqfTAcaqWZv4qG4d",
+      "name": "By Khoshaba Assyrian"
+    }
+  ]
+}
