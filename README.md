@@ -1,5 +1,10 @@
 # AI Lead Qualification + CRM Automation
 
+![n8n](https://img.shields.io/badge/n8n-Workflow_Automation-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Airtable](https://img.shields.io/badge/Airtable-18BFFF?style=for-the-badge&logo=airtable&logoColor=white)
+![Telegram](https://img.shields.io/badge/Telegram-Bot_API-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)
+
 An automated lead intake system that scores inbound leads with AI, logs every one to a CRM, and alerts differently depending on whether the lead is actually worth pursuing.
 
 ## Problem it solves
@@ -54,10 +59,6 @@ Two real bugs surfaced during development:
 - **AI wrapping JSON in markdown fences:** despite an explicit "respond with ONLY valid JSON" instruction, the model consistently wrapped its output in a ` ```json ` code fence. Fixed by stripping fence markers with a regex before calling `JSON.parse()` — a defensive habit worth keeping any time a model's output needs to be parsed as data rather than read as text.
 - **Silent wrong-data-source bug:** after inserting the Airtable node into the chain, both the IF node's condition and the downstream Telegram message used `{{ $json.qualified }}` / `{{ $json.name }}` — which, at that point in the workflow, was reading Airtable's API response rather than the original parsed data. Airtable nests fields under a `fields` key, capitalizes them differently, and even omits checkbox fields entirely when they're false — so every reference silently resolved to nothing. It surfaced as two seemingly different symptoms (wrong IF branch, then blank message text) before it was clear they shared one root cause. Fixed by referencing the original Code node directly (`$('Parse AI Response').item.json...`) instead of relying on whatever the immediately preceding node happened to output — the safer default whenever a node in the chain has an unpredictable or nested response shape.
 
-## Demo
-
-🎥 [Loom walkthrough — add link here]
-
 ## Possible next steps
 
 - Swap Airtable for a full CRM (HubSpot, Pipedrive) for real sales-team use
@@ -67,3 +68,7 @@ Two real bugs surfaced during development:
 ## Running cost
 
 Telegram Bot API: free. Airtable: free tier covers this volume easily. Gemini 2.5 Flash: free at this usage level. n8n: free if self-hosted, or from $24/month on n8n Cloud after the trial period.
+
+## Author
+
+**Khoshaba Odeesho** — [github.com/Assyrian91](https://github.com/Assyrian91)
